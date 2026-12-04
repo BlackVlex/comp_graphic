@@ -1,98 +1,136 @@
-from collections import deque
 import heapq
+from collections import deque
+
 
 def heuristic(a, b):
     return abs(a[0] - b[0]) + abs(a[1] - b[1])
 
-def reconstruct_path(came_from, current):
-    path = [current]
-    while current in came_from:
+
+def reconstruct(came_from, start, goal):
+    if goal == start:
+        return [start]
+    if goal not in came_from:
+        return []
+    path = [goal]
+    current = goal
+    while current != start:
+        if current not in came_from:
+            return []
         current = came_from[current]
         path.append(current)
     path.reverse()
     return path
 
+
+def _path_cost(grid, path):
+    return sum(grid.movement_cost(n) for n in path[1:])
+
+
 def bfs_steps(grid, start, goal):
     queue = deque([start])
-    came_from = {start: None}
     visited = {start}
-    
+    came_from = {}
+    visit_count = 0
+
     while queue:
         current = queue.popleft()
-        grid.mark_closed(current)
-        yield {"visited": 1}
-        
+        visit_count += 1
+
         if current == goal:
-            path = reconstruct_path(came_from, current)
-            grid.mark_path(path)
-            yield {"found": True, "path_len": len(path), "cost": len(path)-1}
+            path = reconstruct(came_from, start, goal)
+            yield {"type": "found", "path": path,
+                   "visited": visit_count, "frontier": len(queue),
+                   "cost": _path_cost(grid, path)}
             return
-            
+
+        if current != start:
+            yield {"type": "visit", "node": current,
+                   "visited": visit_count, "frontier": len(queue)}
+
         for nxt in grid.get_neighbors(current):
-            if nxt not in visited:
-                visited.add(nxt)
-                came_from[nxt] = current
-                grid.mark_open(nxt)
-                queue.append(nxt)
-                yield {"discovered": 1}
-                
-    yield {"found": False}
+            if nxt in visited:
+                continue
+            visited.add(nxt)
+            came_from[nxt] = current
+            queue.append(nxt)
+            yield {"type": "open", "node": nxt,
+                   "visited": visit_count, "frontier": len(queue)}
+
+    yield {"type": "not_found", "visited": visit_count}
+
 
 def dijkstra_steps(grid, start, goal):
-    frontier = [(0, 0, start)] # (cost, count, node)
-    came_from = {start: None}
+    frontier = [(0, start)]
     cost_so_far = {start: 0}
-    count = 1
-    
+    came_from = {}
+    closed = set()
+    visit_count = 0
+
     while frontier:
-        current_cost, _, current = heapq.heappop(frontier)
-        grid.mark_closed(current)
-        yield {"visited": 1}
-        
+        current_cost, current = heapq.heappop(frontier)
+        if current in closed:
+            continue
+        closed.add(current)
+        visit_count += 1
+
         if current == goal:
-            path = reconstruct_path(came_from, current)
-            grid.mark_path(path)
-            yield {"found": True, "path_len": len(path), "cost": cost_so_far[goal]}
+            path = reconstruct(came_from, start, goal)
+            yield {"type": "found", "path": path,
+                   "visited": visit_count, "frontier": len(frontier),
+                   "cost": current_cost}
             return
-            
+
+        if current != start:
+            yield {"type": "visit", "node": current,
+                   "visited": visit_count, "frontier": len(frontier)}
+
         for nxt in grid.get_neighbors(current):
-            new_cost = cost_so_far[current] + grid.get_cost(nxt)
+            new_cost = current_cost + grid.movement_cost(nxt)
             if nxt not in cost_so_far or new_cost < cost_so_far[nxt]:
                 cost_so_far[nxt] = new_cost
                 came_from[nxt] = current
-                grid.mark_open(nxt)
-                heapq.heappush(frontier, (new_cost, count, nxt))
-                count += 1
-                yield {"discovered": 1}
-                
-    yield {"found": False}
+                heapq.heappush(frontier, (new_cost, nxt))
+                if nxt not in closed:
+                    yield {"type": "open", "node": nxt,
+                           "visited": visit_count, "frontier": len(frontier)}
 
-def astar_steps(grid, start, goal):
-    frontier = [(0, 0, start)] # (priority, count, node)
-    came_from = {start: None}
+    yield {"type": "not_found", "visited": visit_count}
+
+
+def a_star_steps(grid, start, goal):
+    frontier = [(heuristic(start, goal), 0, start)]
     cost_so_far = {start: 0}
-    count = 1
-    
+    came_from = {}
+    closed = set()
+    visit_count = 0
+
     while frontier:
-        _, _, current = heapq.heappop(frontier)
-        grid.mark_closed(current)
-        yield {"visited": 1}
-        
+        f, current_cost, current = heapq.heappop(frontier)
+        if current in closed:
+            continue
+        closed.add(current)
+        visit_count += 1
+
         if current == goal:
-            path = reconstruct_path(came_from, current)
-            grid.mark_path(path)
-            yield {"found": True, "path_len": len(path), "cost": cost_so_far[goal]}
+            path = reconstruct(came_from, start, goal)
+            yield {"type": "found", "path": path,
+                   "visited": visit_count, "frontier": len(frontier),
+                   "cost": current_cost}
             return
-            
+
+        if current != start:
+            yield {"type": "visit", "node": current,
+                   "visited": visit_count, "frontier": len(frontier)}
+
         for nxt in grid.get_neighbors(current):
-            new_cost = cost_so_far[current] + grid.get_cost(nxt)
+            new_cost = current_cost + grid.movement_cost(nxt)
             if nxt not in cost_so_far or new_cost < cost_so_far[nxt]:
                 cost_so_far[nxt] = new_cost
                 priority = new_cost + heuristic(nxt, goal)
                 came_from[nxt] = current
-                grid.mark_open(nxt)
-                heapq.heappush(frontier, (priority, count, nxt))
-                count += 1
-                yield {"discovered": 1}
-                
-    yield {"found": False}
+                heapq.heappush(frontier, (priority, new_cost, nxt))
+                if nxt not in closed:
+                    yield {"type": "open", "node": nxt,
+                           "visited": visit_count, "frontier": len(frontier)}
+
+    yield {"type": "not_found", "visited": visit_count}
