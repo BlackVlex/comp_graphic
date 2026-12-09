@@ -1,0 +1,73 @@
+"""Конфигурация окна, цветовой палитры, освещения, ограничений камеры и проекций."""
+
+from pathlib import Path
+
+BASE_DIR = Path(__file__).resolve().parent
+OBJ_MODEL_PATH = BASE_DIR / "assets" / "demo_frustum.obj"
+
+WINDOW_WIDTH = 1200
+WINDOW_HEIGHT = 760
+INFO_PANEL_WIDTH = 340
+VIEWPORT_WIDTH = WINDOW_WIDTH - INFO_PANEL_WIDTH
+VIEWPORT_HEIGHT = WINDOW_HEIGHT
+
+VIEWPORT_CENTER_X = VIEWPORT_WIDTH / 2.0
+VIEWPORT_CENTER_Y = VIEWPORT_HEIGHT / 2.0
+
+WINDOW_TITLE = "3D Geometry Viewer"
+TARGET_FPS = 60
+
+# Ограничения виртуальной камеры
+MIN_PITCH_DEG = -80.0
+MAX_PITCH_DEG = 80.0
+MIN_RADIUS = 4.5
+MAX_RADIUS = 14.0
+
+# Режимы отображения
+RENDER_MODE_SOLID = "solid"
+RENDER_MODE_WIREFRAME = "wireframe"
+
+# Начальное состояние камеры и сцены
+DEFAULT_YAW_DEG = 35.0
+DEFAULT_PITCH_DEG = 20.0
+DEFAULT_RADIUS = 6.5
+DEFAULT_MODEL_ANGLE_DEG = 0.0
+DEFAULT_MODEL_KEY = "cube"
+DEFAULT_PROJECTION_MODE = "perspective"
+DEFAULT_RENDER_MODE = RENDER_MODE_SOLID
+DEFAULT_CULLING_ENABLED = True
+DEFAULT_SHADING_ENABLED = True
+
+# Параметры проекций
+PERSPECTIVE_FOCAL = 700.0
+ORTHO_SCALE = 110.0
+MIN_DEPTH = 0.2
+
+# Параметры освещения (flat shading)
+AMBIENT_LIGHT = 0.25
+LIGHT_DIRECTION = (0.4, 0.8, 0.9)  # Вектор к источнику света в мировых координатах
+
+# Параметры управления
+MODEL_ROTATION_SPEED_DEG = 75.0
+CAMERA_KEY_ROTATION_SPEED_DEG = 90.0
+MOUSE_SENSITIVITY_DEG = 0.35
+ZOOM_STEP = 0.6
+
+# Длина координатных осей в мировых координатах
+AXIS_LENGTH = 2.4
+
+# Цвета (RGB)
+BG_COLOR = (19, 27, 40)
+PANEL_BG_COLOR = (25, 35, 52)
+PANEL_BORDER_COLOR = (58, 72, 92)
+WIREFRAME_COLOR = (108, 194, 255)
+VERTEX_COLOR = (224, 240, 255)
+FACE_BASE_COLOR = (86, 158, 224)
+FACE_OUTLINE_COLOR = (30, 56, 86)
+AXIS_X_COLOR = (239, 101, 103)
+AXIS_Y_COLOR = (111, 221, 161)
+AXIS_Z_COLOR = (96, 174, 242)
+TEXT_PRIMARY_COLOR = (230, 236, 245)
+TEXT_SECONDARY_COLOR = (165, 182, 204)
+ACCENT_COLOR = (244, 203, 107)
+ERROR_COLOR = (245, 120, 120)
